@@ -1,0 +1,63 @@
+---
+- name: Ansible environment ready
+  hosts: localhost
+
+  tasks:
+    - name: Add "/etc/hosts"
+      blockinfile: |
+        dest=/etc/hosts
+        content="
+          192.168.56.10 server
+          192.168.56.11 node01
+          192.168.56.12 node02
+          192.168.56.13 node03
+          192.168.56.14 node04
+          192.168.56.15 node05"
+
+    - name: Add "/etc/ansible/hosts"
+      blockinfile: |
+        dest=/etc/ansible/hosts
+        content="
+          [CentOS]
+          node01
+          node02
+          
+          [Ubuntu]
+          node03
+          node04
+          
+          [Win]
+          node05 ansible_connection=winrm ansible_ssh_user=vagrant ansible_ssh_port=5985"
+
+    - name: Install pip
+      yum:
+        name: python-pip
+        state: present
+
+    - name: Upgrade pip for Python 2
+      pip:
+        name: pip
+        version: "20.3.4"
+        executable: /bin/pip2
+
+    - name: Install pywinrm
+      pip:
+        name: pywinrm
+        version: "0.4.3"
+        executable: /bin/pip2
+        state: present
+
+    - name: Install sshpass for Authentication
+      yum:
+        name: sshpass
+        state: present
+
+    - name: Install vim-enhanced
+      yum:
+        name: vim-enhanced
+        state: present
+
+    - name: Install git
+      yum:
+        name: git
+        state: present
